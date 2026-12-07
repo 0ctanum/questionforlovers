@@ -144,6 +144,13 @@
             color: var(--text-primary);
         }
 
+        .start-buttons {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
         .btn {
             padding: 16px 40px;
             border-radius: 12px;
@@ -152,7 +159,8 @@
             font-weight: 500;
             cursor: pointer;
             transition: all 0.3s ease;
-            margin: 8px;
+            min-width: 220px;
+            width: 220px;
         }
 
         .btn-primary {
@@ -321,6 +329,8 @@
             .btn {
                 padding: 14px 32px;
                 font-size: 15px;
+                min-width: 200px;
+                width: 200px;
             }
 
             .reset-btn,
@@ -359,8 +369,10 @@
         <!-- Главный экран -->
         <div class="screen start-screen active" id="startScreen">
             <h1>36 вопросов</h1>
-            <button class="btn btn-primary" id="startBtn">Начать</button>
-            <button class="btn btn-secondary" id="continueBtn" style="display: none;">Продолжить</button>
+            <div class="start-buttons">
+                <button class="btn btn-primary" id="startBtn">Начать</button>
+                <button class="btn btn-secondary" id="continueBtn" style="display: none;">Продолжить</button>
+            </div>
         </div>
 
         <!-- Экран вопроса -->
@@ -497,7 +509,7 @@
         function updateContinueButton() {
             const saved = localStorage.getItem('currentQuestion');
             if (saved !== null && parseInt(saved) > 0) {
-                elements.continueBtn.style.display = 'inline-block';
+                elements.continueBtn.style.display = 'block';
             } else {
                 elements.continueBtn.style.display = 'none';
             }
@@ -505,13 +517,11 @@
 
         // Переключение экранов
         function showScreen(screenName) {
-            // Скрываем все экраны
             Object.values(screens).forEach(screen => {
                 screen.classList.remove('active');
                 screen.classList.remove('active-flex');
             });
             
-            // Показываем нужный экран с правильным display
             if (screenName === 'question') {
                 screens[screenName].classList.add('active-flex');
             } else {
@@ -525,17 +535,13 @@
             elements.progressText.textContent = `${currentQuestion + 1} из ${questions.length}`;
             elements.progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
 
-            // Таймер для 11-го вопроса (индекс 10)
             if (currentQuestion === 10) {
                 startTimer();
             } else {
                 stopTimer();
             }
 
-            // Скрыть кнопку "Назад" на первом вопросе
             elements.prevBtn.style.display = currentQuestion === 0 ? 'none' : 'inline-block';
-
-            // Изменить текст кнопки "Далее" на последнем вопросе
             elements.nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Завершить' : 'Далее';
 
             saveProgress();
@@ -656,7 +662,6 @@
 
             elements.themeToggle.addEventListener('click', toggleTheme);
 
-            // Закрытие модального окна по клику вне его
             elements.resetModal.addEventListener('click', (e) => {
                 if (e.target === elements.resetModal) {
                     elements.resetModal.classList.remove('active');
