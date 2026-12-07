@@ -1,0 +1,306 @@
+<button class="reset-btn" id="resetBtn">Сбросить</button>
+
+<div class="container">
+    <!-- Главный экран -->
+    <div class="screen start-screen active" id="startScreen">
+        <h1>36 вопросов</h1>
+        <button class="btn btn-primary" id="startBtn">Начать</button>
+        <button class="btn btn-secondary" id="continueBtn" style="display: none;">Продолжить</button>
+    </div>
+
+    <!-- Экран вопроса -->
+    <div class="screen question-screen" id="questionScreen">
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text" id="progressText">1 из 36</div>
+        </div>
+        <div class="question-content">
+            <div class="question-text" id="questionText"></div>
+        </div>
+        <div class="timer" id="timer">4:00</div>
+        <div class="question-buttons">
+            <button class="btn btn-secondary" id="prevBtn">Назад</button>
+            <button class="btn btn-primary" id="nextBtn">Далее</button>
+        </div>
+    </div>
+
+    <!-- Финальный экран -->
+    <div class="screen final-screen" id="finalScreen">
+        <h2>Поздравляю!</h2>
+        <p>Надеюсь вы познали что-то интересное!</p>
+        <button class="btn btn-primary" id="restartBtn">Начать заново</button>
+    </div>
+</div>
+
+<!-- Модальное окно подтверждения сброса -->
+<div class="modal" id="resetModal">
+    <div class="modal-content">
+        <h3>Сбросить прогресс?</h3>
+        <p>Вы уверены, что хотите начать заново? Весь прогресс будет потерян.</p>
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" id="cancelReset">Отмена</button>
+            <button class="btn btn-primary" id="confirmReset">Сбросить</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Вопросы (JSON)
+    const questions = [
+        "Если бы вы могли пригласить на ужин кого угодно из живущих или умерших людей, кого бы вы выбрали?",
+        "Хотели бы вы стать знаменитым? Если да, то в какой области?",
+        "Перед тем как сделать телефонный звонок, вы репетируете то, что собираетесь сказать? Почему?",
+        "Каким был бы ваш «идеальный» день?",
+        "Когда вы в последний раз пели в одиночестве? А для кого-то еще?",
+        "Если бы вы могли прожить до 90 лет и в последние 60 лет сохранить либо разум, либо тело 30-летнего, что бы вы выбрали?",
+        "Есть ли у вас тайное предчувствие того, как именно вы умрете?",
+        "Назовите три черты, которые, по вашему мнению, есть у вас обоих.",
+        "За что в своей жизни вы испытываете наибольшую благодарность?",
+        "Если бы вы могли изменить что-то в том, как вас воспитывали, что бы это было?",
+        "За четыре минуты расскажите партнеру историю своей жизни настолько подробно, насколько это возможно.",
+        "Если бы вы могли проснуться завтра, обретя какое-то одно новое качество или способность, что бы это было?",
+        "Если бы хрустальный шар мог открыть вам правду о вас самих, вашей жизни, будущем или о чем-то еще, что бы вы хотели узнать?",
+        "Есть ли что-то, о чем вы давно мечтаете? Почему вы до сих пор этого не сделали?",
+        "Каково ваше главное достижение в жизни?",
+        "Что вы больше всего цените в дружбе?",
+        "Какое ваше самое заветное воспоминание?",
+        "Какое ваше самое ужасное воспоминание?",
+        "Если бы вы знали, что внезапно умрете через год, изменили бы вы что-нибудь в том, как живете сейчас? Почему?",
+        "Что для вас значит дружба?",
+        "Какую роль любовь и привязанность играют в вашей жизни?",
+        "По очереди назовите по пять положительных качеств, которые вы видите в партнере.",
+        "Насколько близкие и теплые отношения в вашей семье? Считаете ли вы, что ваше детство было счастливее, чем у большинства людей?",
+        "Как вы относитесь к своим отношениям с матерью?",
+        "Составьте каждый по три правдивых утверждения, начинающихся со слова «Мы». Например: «Мы оба сейчас чувствуем…»",
+        "Закончите фразу: «Я бы хотел, чтобы у меня был кто-то, с кем можно разделить…»",
+        "Если бы вы собирались стать близким другом для вашего партнера, что, по вашему мнению, ему или ей важно было бы о вас знать?",
+        "Расскажите партнеру, что вам в нем уже нравится; будьте предельно честны и скажите то, что не сказали бы малознакомому человеку.",
+        "Поделитесь с партнером самым неловким или стыдным моментом из вашей жизни.",
+        "Когда вы в последний раз плакали при другом человеке? А в одиночестве?",
+        "Скажите партнеру, что вы уже сейчас в нем цените.",
+        "Какая тема для вас слишком серьезна, чтобы о ней шутить?",
+        "Если бы вы должны были умереть сегодня вечером, не имея возможности ни с кем поговорить, о чем невысказанном вы бы пожалели больше всего? Почему вы до сих пор не сказали об этом?",
+        "Ваш дом со всем имуществом загорелся. После спасения близких и домашних животных у вас есть время забежать обратно за одной-единственной вещью. Что бы вы вынесли и почему?",
+        "Смерть кого из членов вашей семьи расстроила бы вас больше всего и почему?",
+        "Поделитесь личной проблемой и спросите совета у партнера, как бы он справился с ней на вашем месте. Также попросите партнера описать, какие чувства, по его мнению, вы испытываете в связи с этой проблемой."
+    ];
+
+    // Состояние приложения
+    let currentQuestion = 0;
+    let timerInterval = null;
+    let timerSeconds = 240; // 4 минуты
+
+    // Элементы DOM
+    const screens = {
+        start: document.getElementById('startScreen'),
+        question: document.getElementById('questionScreen'),
+        final: document.getElementById('finalScreen')
+    };
+
+    const elements = {
+        startBtn: document.getElementById('startBtn'),
+        continueBtn: document.getElementById('continueBtn'),
+        prevBtn: document.getElementById('prevBtn'),
+        nextBtn: document.getElementById('nextBtn'),
+        restartBtn: document.getElementById('restartBtn'),
+        resetBtn: document.getElementById('resetBtn'),
+        themeToggle: document.getElementById('themeToggle'),
+        themeIcon: document.getElementById('themeIcon'),
+        questionText: document.getElementById('questionText'),
+        progressFill: document.getElementById('progressFill'),
+        progressText: document.getElementById('progressText'),
+        timer: document.getElementById('timer'),
+        resetModal: document.getElementById('resetModal'),
+        cancelReset: document.getElementById('cancelReset'),
+        confirmReset: document.getElementById('confirmReset')
+    };
+
+    // Инициализация
+    function init() {
+        loadProgress();
+        updateContinueButton();
+        loadTheme();
+        setupEventListeners();
+    }
+
+    // Загрузка прогресса из localStorage
+    function loadProgress() {
+        const saved = localStorage.getItem('currentQuestion');
+        if (saved !== null) {
+            currentQuestion = parseInt(saved);
+        }
+    }
+
+    // Сохранение прогресса
+    function saveProgress() {
+        localStorage.setItem('currentQuestion', currentQuestion);
+    }
+
+    // Обновление кнопки "Продолжить"
+    function updateContinueButton() {
+        const saved = localStorage.getItem('currentQuestion');
+        if (saved !== null && parseInt(saved) > 0) {
+            elements.continueBtn.style.display = 'inline-block';
+        } else {
+            elements.continueBtn.style.display = 'none';
+        }
+    }
+
+    // Переключение экранов
+    function showScreen(screenName) {
+        Object.values(screens).forEach(screen => {
+            screen.classList.remove('active');
+        });
+        screens[screenName].classList.add('active');
+    }
+
+    // Отображение вопроса
+    function showQuestion() {
+        elements.questionText.textContent = questions[currentQuestion];
+        elements.progressText.textContent = `${currentQuestion + 1} из ${questions.length}`;
+        elements.progressFill.style.width = `${((currentQuestion + 1) / questions.length) * 100}%`;
+
+        // Таймер для 11-го вопроса (индекс 10)
+        if (currentQuestion === 10) {
+            startTimer();
+        } else {
+            stopTimer();
+        }
+
+        // Скрыть кнопку "Назад" на первом вопросе
+        elements.prevBtn.style.display = currentQuestion === 0 ? 'none' : 'inline-block';
+
+        // Изменить текст кнопки "Далее" на последнем вопросе
+        elements.nextBtn.textContent = currentQuestion === questions.length - 1 ? 'Завершить' : 'Далее';
+
+        saveProgress();
+    }
+
+    // Таймер
+    function startTimer() {
+        timerSeconds = 240;
+        elements.timer.classList.add('active');
+        updateTimerDisplay();
+        
+        timerInterval = setInterval(() => {
+            timerSeconds--;
+            updateTimerDisplay();
+            
+            if (timerSeconds <= 0) {
+                stopTimer();
+            }
+        }, 1000);
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+        elements.timer.classList.remove('active');
+    }
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timerSeconds / 60);
+        const seconds = timerSeconds % 60;
+        elements.timer.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    }
+
+    // Навигация
+    function nextQuestion() {
+        if (currentQuestion < questions.length - 1) {
+            currentQuestion++;
+            showQuestion();
+        } else {
+            showScreen('final');
+            localStorage.removeItem('currentQuestion');
+        }
+    }
+
+    function prevQuestion() {
+        if (currentQuestion > 0) {
+            currentQuestion--;
+            showQuestion();
+        }
+    }
+
+    // Сброс
+    function resetProgress() {
+        currentQuestion = 0;
+        localStorage.removeItem('currentQuestion');
+        stopTimer();
+        showScreen('start');
+        updateContinueButton();
+        elements.resetModal.classList.remove('active');
+    }
+
+    // Тема
+    function loadTheme() {
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+        updateThemeIcon(savedTheme);
+    }
+
+    function toggleTheme() {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        localStorage.setItem('theme', newTheme);
+        updateThemeIcon(newTheme);
+    }
+
+    function updateThemeIcon(theme) {
+        if (theme === 'dark') {
+            elements.themeIcon.innerHTML = '<path d="M12 7c-2.76 0-5 2.24-5 5s2.24 5 5 5 5-2.24 5-5-2.24-5-5-5zM2 13h2c.55 0 1-.45 1-1s-.45-1-1-1H2c-.55 0-1 .45-1 1s.45 1 1 1zm18 0h2c.55 0 1-.45 1-1s-.45-1-1-1h-2c-.55 0-1 .45-1 1s.45 1 1 1zM11 2v2c0 .55.45 1 1 1s1-.45 1-1V2c0-.55-.45-1-1-1s-1 .45-1 1zm0 18v2c0 .55.45 1 1 1s1-.45 1-1v-2c0-.55-.45-1-1-1s-1 .45-1 1zM5.99 4.58c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0s.39-1.03 0-1.41L5.99 4.58zm12.37 12.37c-.39-.39-1.03-.39-1.41 0-.39.39-.39 1.03 0 1.41l1.06 1.06c.39.39 1.03.39 1.41 0 .39-.39.39-1.03 0-1.41l-1.06-1.06zm1.06-10.96c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06zM7.05 18.36c.39-.39.39-1.03 0-1.41-.39-.39-1.03-.39-1.41 0l-1.06 1.06c-.39.39-.39 1.03 0 1.41s1.03.39 1.41 0l1.06-1.06z"/>';
+        } else {
+            elements.themeIcon.innerHTML = '<path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/>';
+        }
+    }
+
+    // Обработчики событий
+    function setupEventListeners() {
+        elements.startBtn.addEventListener('click', () => {
+            currentQuestion = 0;
+            showScreen('question');
+            showQuestion();
+        });
+
+        elements.continueBtn.addEventListener('click', () => {
+            showScreen('question');
+            showQuestion();
+        });
+
+        elements.nextBtn.addEventListener('click', nextQuestion);
+        elements.prevBtn.addEventListener('click', prevQuestion);
+
+        elements.restartBtn.addEventListener('click', () => {
+            currentQuestion = 0;
+            showScreen('start');
+            updateContinueButton();
+        });
+
+        elements.resetBtn.addEventListener('click', () => {
+            elements.resetModal.classList.add('active');
+        });
+
+        elements.cancelReset.addEventListener('click', () => {
+            elements.resetModal.classList.remove('active');
+        });
+
+        elements.confirmReset.addEventListener('click', resetProgress);
+
+        elements.themeToggle.addEventListener('click', toggleTheme);
+
+        // Закрытие модального окна по клику вне его
+        elements.resetModal.addEventListener('click', (e) => {
+            if (e.target === elements.resetModal) {
+                elements.resetModal.classList.remove('active');
+            }
+        });
+    }
+
+    // Запуск
+    init();
+</script>
