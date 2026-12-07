@@ -311,6 +311,14 @@
             display: flex;
             gap: 12px;
             justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .modal-buttons .btn {
+            flex: 1;
+            min-width: 120px;
+            max-width: 160px;
+            padding: 14px 24px;
         }
 
         @media (max-width: 768px) {
@@ -352,6 +360,12 @@
 
             .timer {
                 font-size: 36px;
+            }
+            .modal-buttons .btn {
+                min-width: 100px;
+                max-width: 140px;
+                padding: 12px 20px;
+                font-size: 14px;
             }
         }
     </style>
